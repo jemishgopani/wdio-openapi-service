@@ -11,8 +11,16 @@ const log = logger('openapi:axios-interceptors');
 // Export a singleton axios instance that can be imported in tests
 export const apiClient = axios.create();
 
+// Track interceptor IDs to eject old ones before adding new ones
+let defaultReqId: number | null = null;
+let defaultResId: number | null = null;
+let clientReqId: number | null = null;
+let clientResId: number | null = null;
+
 /**
- * Set up all interceptors on axios instances
+ * Set up all interceptors on axios instances.
+ * Ejects previous interceptors before adding new ones to prevent accumulation
+ * when called multiple times (constructor + before + pattern updates).
  */
 export function setupInterceptors(
   hitEndpoints: Set<string>,
@@ -26,8 +34,22 @@ export function setupInterceptors(
 ): void {
   log.info('Setting up axios interceptors for request tracking');
 
+  // Eject previous interceptors if they exist
+  if (defaultReqId !== null) {
+    axios.interceptors.request.eject(defaultReqId);
+  }
+  if (defaultResId !== null) {
+    axios.interceptors.response.eject(defaultResId);
+  }
+  if (clientReqId !== null) {
+    apiClient.interceptors.request.eject(clientReqId);
+  }
+  if (clientResId !== null) {
+    apiClient.interceptors.response.eject(clientResId);
+  }
+
   // Set up request interceptor on default axios instance
-  axios.interceptors.request.use(
+  defaultReqId = axios.interceptors.request.use(
     createRequestInterceptor(
       hitEndpoints,
       apiSpec,
@@ -37,17 +59,16 @@ export function setupInterceptors(
       recordPathCallback
     )
   );
-  log.info('Set up interceptor on default axios instance');
 
   // Set up response interceptor on default axios instance
-  axios.interceptors.response.use(
+  defaultResId = axios.interceptors.response.use(
     createResponseSuccessInterceptor(),
     createResponseErrorInterceptor(endpointErrors, apiSpec, workerId, errorsFile, customPatterns)
   );
-  log.info('Set up response interceptor on default axios instance');
+  log.info('Set up interceptors on default axios instance');
 
   // Set up request interceptor on our exported instance
-  apiClient.interceptors.request.use(
+  clientReqId = apiClient.interceptors.request.use(
     createRequestInterceptor(
       hitEndpoints,
       apiSpec,
@@ -59,11 +80,11 @@ export function setupInterceptors(
   );
 
   // Set up response interceptor on our exported instance
-  apiClient.interceptors.response.use(
+  clientResId = apiClient.interceptors.response.use(
     createResponseSuccessInterceptor(),
     createResponseErrorInterceptor(endpointErrors, apiSpec, workerId, errorsFile, customPatterns)
   );
-  log.info('Set up interceptor on exported axios instance');
+  log.info('Set up interceptors on exported axios instance');
 }
 
 /**

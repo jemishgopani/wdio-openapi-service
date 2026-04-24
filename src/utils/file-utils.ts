@@ -44,23 +44,16 @@ export function ensureTempDirs(): void {
     }
   }
 
-  // Delete the coverage directory if it exists and recreate it fresh
-  if (existsSync(COVERAGE_DIR)) {
+  // Create coverage directory if it doesn't exist.
+  // Do NOT delete — multiple workers write endpoint files here concurrently.
+  // Cleanup of stale data from previous runs should be done in onPrepare.
+  if (!existsSync(COVERAGE_DIR)) {
     try {
-      // Delete the directory and all its contents
-      fs.rmSync(COVERAGE_DIR, { recursive: true, force: true });
-      log.info(`Deleted existing coverage directory: ${COVERAGE_DIR}`);
+      mkdirSync(COVERAGE_DIR, { recursive: true });
+      log.info(`Created coverage directory: ${COVERAGE_DIR}`);
     } catch (err) {
-      log.error(`Failed to delete coverage directory: ${COVERAGE_DIR}`, err);
+      log.error(`Failed to create coverage directory: ${COVERAGE_DIR}`, err);
     }
-  }
-
-  // Create coverage directory
-  try {
-    mkdirSync(COVERAGE_DIR, { recursive: true });
-    log.info(`Created coverage directory: ${COVERAGE_DIR}`);
-  } catch (err) {
-    log.error(`Failed to create coverage directory: ${COVERAGE_DIR}`, err);
   }
 }
 

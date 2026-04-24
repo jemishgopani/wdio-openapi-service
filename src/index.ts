@@ -1,4 +1,4 @@
-import { existsSync, unlinkSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import type { Services } from '@wdio/types';
 import logger from '@wdio/logger';
 
@@ -89,6 +89,23 @@ export default class OpenAPICoverageService implements Services.ServiceInstance 
       log.info('Dynamic pattern learning enabled - will analyze API requests to infer patterns');
     } else {
       log.info('Dynamic pattern learning is disabled - using only OpenAPI and custom patterns');
+    }
+  }
+
+  /**
+   * WebdriverIO onPrepare hook — runs once in the main process before workers start.
+   * Cleans stale coverage data from previous runs.
+   */
+  async onPrepare(): Promise<void> {
+    if (existsSync(COVERAGE_DIR)) {
+      try {
+        const fs = await import('node:fs');
+        fs.rmSync(COVERAGE_DIR, { recursive: true, force: true });
+        fs.mkdirSync(COVERAGE_DIR, { recursive: true });
+        log.info('Cleaned coverage directory for new run');
+      } catch (err) {
+        log.error('Failed to clean coverage directory', err);
+      }
     }
   }
 
@@ -279,16 +296,9 @@ export default class OpenAPICoverageService implements Services.ServiceInstance 
       }
     }
 
-    // Clean up any previous files for this worker
-    if (existsSync(this.hitEndpointsFile)) {
-      unlinkSync(this.hitEndpointsFile);
-      log.info(`Cleaned up previous hit file: ${this.hitEndpointsFile}`);
-    }
-
-    if (existsSync(this.errorsFile)) {
-      unlinkSync(this.errorsFile);
-      log.info(`Cleaned up previous errors file: ${this.errorsFile}`);
-    }
+    // Do NOT delete per-worker files here — before() runs before each spec file,
+    // so deleting would wipe endpoints accumulated from earlier specs.
+    // Stale data from previous runs is cleaned in onPrepare (by the consuming project).
   }
 
   /**
