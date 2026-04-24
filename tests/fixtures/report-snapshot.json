@@ -1,9 +1,9 @@
 {
   "summary": {
     "totalEndpoints": 7,
-    "testedEndpoints": 2,
-    "untestedEndpoints": 5,
-    "coveragePercentage": 28.57
+    "testedEndpoints": 6,
+    "untestedEndpoints": 1,
+    "coveragePercentage": 85.71
   },
   "methodCoverage": {
     "GET": {
@@ -13,18 +13,18 @@
     },
     "POST": {
       "total": 2,
-      "tested": 0,
-      "percentage": 0
+      "tested": 2,
+      "percentage": 100
     },
     "PUT": {
       "total": 1,
-      "tested": 0,
-      "percentage": 0
+      "tested": 1,
+      "percentage": 100
     },
     "DELETE": {
       "total": 1,
-      "tested": 0,
-      "percentage": 0
+      "tested": 1,
+      "percentage": 100
     },
     "PATCH": {
       "total": 0,
@@ -43,26 +43,66 @@
     }
   },
   "serverErrorStats": {
-    "totalServerErrors": 0,
-    "statusCodeCounts": {},
-    "errorsByEndpoint": []
+    "totalServerErrors": 14,
+    "statusCodeCounts": {
+      "500": 8,
+      "503": 6
+    },
+    "errorsByEndpoint": [
+      {
+        "endpoint": "POST /users",
+        "count": 8
+      },
+      {
+        "endpoint": "GET /users/123",
+        "count": 4
+      },
+      {
+        "endpoint": "GET /users/{id}",
+        "count": 2
+      }
+    ]
   },
   "endpoints": {
     "tested": [
       "GET /users",
-      "GET /users/{id}"
-    ],
-    "untested": [
       "POST /users",
+      "GET /users/{id}",
       "PUT /users/{id}",
       "DELETE /users/{id}",
-      "GET /products",
       "POST /consent/{consent_id}/sign"
+    ],
+    "untested": [
+      "GET /products"
     ]
   },
   "extraEndpoints": [
-    "GET /users/1"
+    "GET /products/{productId}/variants/{variantId}",
+    "GET /users/123",
+    "GET /users/9999"
   ],
-  "serverErrors": {},
-  "timestamp": "2025-04-09T06:45:52.800Z"
+  "serverErrors": {
+    "POST /users": {
+      "count": 8,
+      "statusCodes": {
+        "500": 8
+      },
+      "lastError": "Request failed with status code 500"
+    },
+    "GET /users/123": {
+      "count": 4,
+      "statusCodes": {
+        "503": 4
+      },
+      "lastError": "Request failed with status code 503"
+    },
+    "GET /users/{id}": {
+      "count": 2,
+      "statusCodes": {
+        "503": 2
+      },
+      "lastError": "Request failed with status code 503"
+    }
+  },
+  "timestamp": "2026-04-24T11:36:02.831Z"
 }

@@ -5,17 +5,23 @@ exports[`OpenAPI Coverage Service Snapshots coverage report format should match 
   "endpoints": {
     "tested": [
       "GET /users",
+      "POST /users",
       "GET /users/{id}",
+      "PUT /users/{id}",
+      "DELETE /users/{id}",
+      "POST /consent/{consent_id}/sign",
     ],
-    "untested": 5,
+    "untested": 1,
   },
   "extraEndpoints": [
-    "GET /users/1",
+    "GET /products/{productId}/variants/{variantId}",
+    "GET /users/123",
+    "GET /users/9999",
   ],
   "methodCoverage": {
     "DELETE": {
-      "percentage": 0,
-      "tested": 0,
+      "percentage": 100,
+      "tested": 1,
       "total": 1,
     },
     "GET": {
@@ -39,21 +45,21 @@ exports[`OpenAPI Coverage Service Snapshots coverage report format should match 
       "total": 0,
     },
     "POST": {
-      "percentage": 0,
-      "tested": 0,
+      "percentage": 100,
+      "tested": 2,
       "total": 2,
     },
     "PUT": {
-      "percentage": 0,
-      "tested": 0,
+      "percentage": 100,
+      "tested": 1,
       "total": 1,
     },
   },
   "summary": {
-    "coveragePercentage": 28.57,
-    "testedEndpoints": 2,
+    "coveragePercentage": 85.71,
+    "testedEndpoints": 6,
     "totalEndpoints": 7,
-    "untestedEndpoints": 5,
+    "untestedEndpoints": 1,
   },
   "timestamp": "TIMESTAMP",
 }
