@@ -158,12 +158,11 @@ describe('OpenAPI Coverage Service Snapshots', () => {
     await service.before({}, [], {} as Browser);
 
     // Make some API calls to generate coverage
-    try {
-      await apiClient.get('https://jsonplaceholder.typicode.com/users');
-      await apiClient.get('https://jsonplaceholder.typicode.com/users/1');
-    } catch (_e) {
-      // Ignore errors in test
-    }
+    // The request is counted when it is sent, so a failed response does not matter
+    await Promise.allSettled([
+      apiClient.get('https://jsonplaceholder.typicode.com/users'),
+      apiClient.get('https://jsonplaceholder.typicode.com/users/1'),
+    ]);
 
     await service.after(0, {}, []);
 

@@ -7,6 +7,10 @@ module.exports = {
   testEnvironment: 'node',
   extensionsToTreatAsEsm: ['.ts'],
   testMatch: ['**/tests/**/*.test.ts'],
+  // The test files share one coverage folder, so they run one at a time and each
+  // starts with an empty folder.
+  maxWorkers: 1,
+  setupFiles: ['<rootDir>/tests/setup/clean-coverage.cjs'],
   transform: {
     '^.+\\.tsx?$': [
       'ts-jest',
